@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>For My Eternal Sunshine</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    /* --- GLOBAL SETTINGS --- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Dancing Script', cursive;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Pink Scrollbar */
+    ::-webkit-scrollbar {
+      width: 12px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #ffe6ea;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #ff2c75;
+      border-radius: 6px;
+      border: 3px solid #ffe6ea;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, #ff9a9e 0%, #fecfef 50%, #f6d5f7 100%);
+      overflow-x: hidden;
+      position: relative;
+      color: #721b1b;
+    }
+
+    /* --- ANIMATIONS --- */
+    .reveal {
+      opacity: 0;
+      transform: translateY(50px);
+      transition: all 1s ease-out;
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* --- PROPOSAL POPUP --- */
+    .proposal-container {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(5px);
+    }
+
+    .proposal-popup {
+      background: #fff;
+      border-radius: 24px;
+      padding: 40px 20px;
+      width: min(400px, 90vw);
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+      border: 1px solid #ffe6ea;
+    }
+
+    .avatar-wrapper {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      overflow: hidden;
+      margin: -75px auto 20px;
+      border: 4px solid #ff2c75;
+      background: #fff;
+      box-shadow: 0 8px 20px rgba(255, 44, 117, 0.3);
+    }
+
+    .avatar-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .proposal-h1 {
+      font-size: 2.4rem;
+      color: #ff2c75;
+      margin-bottom: 10px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .proposal-subtext {
+      color: #883e5d;
+      font-size: 1.3rem;
+      line-height: 1.4;
+      margin-bottom: 25px;
+      font-weight: 400;
+    }
+
+    /* BUTTONS STYLED LIKE PHOTO */
+    .proposal-buttons {
+      display: flex;
+      flex-direction: column; /* Stacked like the photo */
+      align-items: center;
+      gap: 15px;
+      width: 100%;
+    }
+
+    .proposal-button {
+      border: none;
+      padding: 12px 30px;
+      border-radius: 50px; /* Pill shape */
+      font-size: 1.3rem;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform 0.2s;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    #yesBtn {
+      background: #ff2c75; /* Solid Pink */
+      color: #fff;
+      box-shadow: 0 5px 15px rgba(255, 44, 117, 0.3);
+    }
+
+    #noBtn {
+      background: #fff;
+      color: #ff2c75;
+      border: 2px solid #ff2c75; /* White with Pink Border */
+    }
+
+    #proposal-message {
+      margin-top: 20px;
+      display: none;
+      border-top: 2px dashed #ffe6ea;
+      padding-top: 20px;
+    }
+    
+    #proposal-message.visible {
+      display: block;
+      animation: fadeIn 1s ease;
+    }
+    
+    #finalText {
+        transition: opacity 0.5s ease-in-out;
+        opacity: 1;
+    }
+
+    /* --- LOADING SCREEN --- */
+    .loading-screen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      background: #fff;
+      z-index: 999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    
+    .loading-heart {
+      font-size: 4rem;
+      color: #ff2c75;
+      animation: pulse 1s infinite;
+    }
+
+    /* --- MAIN PAGE --- */
+    .main-page {
+      display: none;
+      padding-top: 100px;
+      padding-bottom: 50px;
+    }
+
+    .main-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      padding: 15px 20px;
+      text-align: center;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    .main-h1 {
+      font-size: 2.8rem;
+      color: #ff2c75;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .main-section {
+      max-width: 900px;
+      margin: 0 auto 60px;
+      padding: 0 20px;
+    }
+
+    .content-card {
+      background: rgba(255, 255, 255, 0.6);
+      border-radius: 30px;
+      padding: 30px;
+      text-align: center;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+      border: 2px solid rgba(255,255,255,0.7);
+    }
+
+    /* Gallery - 2 Columns */
+    .gallery-title {
+      font-size: 3rem;
+      color: #d63384;
+      margin-bottom: 25px;
+      font-weight: 700;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr); 
+      gap: 15px; 
+    }
+
+    .gallery-grid img {
+      width: 100%;
+      height: 300px; 
+      object-fit: cover;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      transition: transform 0.4s;
+    }
+
+    .gallery-grid img:hover {
+      transform: scale(1.05) rotate(1deg);
+    }
+
+    /* SAFE VIDEO CARD (REPLACES YOUTUBE EMBED) */
+    .video-card {
+      display: block;
+      width: 100%;
+      border-radius: 20px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+      margin-bottom: 15px;
+      background: linear-gradient(135deg, #ff9a9e, #ff2c75); /* Pretty gradient background */
+      text-decoration: none;
+      position: relative;
+      padding-bottom: 56.25%; /* 16:9 aspect ratio */
+      overflow: hidden;
+      transition: transform 0.3s;
+    }
+
+    .video-card:hover {
+      transform: scale(1.02);
+    }
+
+    .video-card-content {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+
+    .play-icon {
+      font-size: 4rem;
+      background: rgba(255,255,255,0.3);
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      border: 3px solid white;
+      animation: pulse 2s infinite;
+    }
+
+    .video-text {
+      font-size: 1.5rem;
+      font-weight: bold;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    /* Unavailable Box */
+    .unavailable-box {
+      background: #fdf2f4;
+      border: 3px dashed #ff2c75;
+      border-radius: 25px;
+      padding: 40px;
+      text-align: center;
+    }
+    
+    .loading-spinner {
+      width: 50px;
+      height: 50px;
+      border: 5px solid rgba(255, 44, 117, 0.2);
+      border-top: 5px solid #ff2c75;
+      border-radius: 50%;
+      margin: 0 auto 20px;
+      animation: spin 1s linear infinite;
+    }
+
+    /* Letter */
+    .letter-paper {
+      background: #fff;
+      padding: 40px;
+      border-radius: 5px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      position: relative;
+      background-image: repeating-linear-gradient(white 0px, white 29px, #00b0d7 30px);
+      line-height: 30px;
+      margin-top: 20px;
+    }
+    
+    .letter-text {
+      font-size: 1.5rem;
+      color: #333;
+      text-align: left;
+    }
+
+    /* Footer */
+    .footer-quote {
+      text-align: center;
+      padding: 40px 20px;
+      color: #fff;
+      margin-top: 50px;
+      background: rgba(0,0,0,0.2);
+      border-radius: 30px 30px 0 0;
+    }
+
+    /* Background Hearts */
+    .hearts-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+    
+    .heart {
+      position: absolute;
+      color: rgba(255, 255, 255, 0.5);
+      animation: float 6s linear infinite;
+    }
+
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes float { 0% { transform: translateY(100vh) rotate(0deg); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-100px) rotate(360deg); opacity: 0; } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="hearts-bg" id="heartsBg"></div>
+
+  <div class="proposal-container" id="proposalContainer">
+    <div class="proposal-popup">
+      <div class="avatar-wrapper">
+        <img src="avatar.jpg" alt="Naina" />
+      </div>
+      
+      <h1 class="proposal-h1">Will you be my forever, <br>Chhoti Bacchi? 💖</h1>
+      
+      <p class="proposal-subtext">
+        Har subah, har shaam, meri zindagi ko matlab tum se hi milta hai.  
+        Aaj ek chhota sa sawaal hai...
+      </p>
+      
+      <div class="proposal-buttons">
+        <button id="yesBtn" class="proposal-button">Haan, tum se hi ❤️</button>
+        <button id="noBtn" class="proposal-button">Nahi (par tum dabaa hi nahi paogi 😜)</button>
+      </div>
+
+      <div id="proposal-message">
+        <h2 style="color: #ff2c75; margin-bottom: 10px; font-size: 2rem;">Tum se hi... bas tum se hi 🌟</h2>
+        <p style="font-size: 1.4rem; color: #5a1840; margin-top: 10px;" id="finalText">
+          </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="loading-screen" id="loadingScreen">
+    <div class="loading-heart">💖</div>
+    <div class="loading-text" style="font-size: 1.8rem; color: #ff2c75; margin-top: 15px;">Loading our love story...</div>
+  </div>
+
+  <div class="main-page" id="mainPage">
+    
+    <header class="main-header">
+      <h1 class="main-h1">For My Eternal Sunshine 🌞</h1>
+    </header>
+
+    <section class="main-section reveal">
+      <div class="content-card" style="background: rgba(255, 230, 234, 0.8);">
+        <h2 class="gallery-title">My Beautiful World</h2>
+        <div class="gallery-grid">
+          <img src="photo1.jpg" alt="Memory 1">
+          <img src="photo2.jpg" alt="Memory 2">
+          <img src="photo3.jpg" alt="Memory 3">
+          <img src="photo4.jpg" alt="Memory 4">
+          <img src="photo5.jpg" alt="Memory 5">
+          <img src="photo6.jpg" alt="Memory 6">
+          <img src="photo7.jpg" alt="Memory 7">
+          <img src="photo8.jpg" alt="Memory 8">
+        </div>
+        <p style="font-size: 1.6rem; margin-top: 20px; color: #721b1b;">Har photo mein tumhari muskaan... meri duniya! 📸✨</p>
+      </div>
+    </section>
+
+    <section class="main-section reveal">
+      <div class="content-card">
+        <h2 style="font-size: 2.2rem; color: #d63384; margin-bottom: 15px;">Our Memories Together 🎥</h2>
+        
+        <a href="https://youtu.be/K53u79TeXYE" target="_blank" class="video-card">
+          <div class="video-card-content">
+            <div class="play-icon">▶</div>
+            <div class="video-text">Click to Watch Memories 🎬</div>
+          </div>
+        </a>
+
+        <p style="font-size: 1.4rem; margin-top: 15px; color: #d63384;">Har pal, har yaad... sirf tumhare saath 💕</p>
+      </div>
+    </section>
+
+    <section class="main-section reveal">
+      <div class="unavailable-box">
+        <div class="loading-spinner"></div>
+        <h3 style="font-size: 1.8rem; color: #721b1b; margin-bottom: 10px;">⚠ Content Unavailable</h3>
+        <p style="font-size: 1.3rem; color: #5a1840; margin-bottom: 20px;">
+          <strong>System Status:</strong> Incomplete.<br>
+          <strong>Reason:</strong> You are not here with me right now.
+        </p>
+        <div style="font-size: 1.5rem; color: #ff2c75; font-weight: bold; background: #fff; padding: 10px; border-radius: 10px; display: inline-block;">
+          "Like this endless animation, my love for you will go on forever... 💫"
+        </div>
+      </div>
+    </section>
+
+    <section class="main-section reveal">
+      <div class="content-card">
+        <h2 style="font-size: 2.2rem; color: #d63384; margin-bottom: 15px;">Destiny, Prayers & The Choice to Stay ✨</h2>
+        
+        <a href="https://youtube.com/shorts/rB6SyAbmfZQ" target="_blank" class="video-card">
+          <div class="video-card-content">
+            <div class="play-icon">▶</div>
+            <div class="video-text">Click to Watch Destiny Video 🎬</div>
+          </div>
+        </a>
+
+        <p style="font-size: 1.5rem; color: #d63384; margin-top: 15px; font-weight: bold;">
+          Teri meri, meri teri prem kahani hai mushkil... Do lafzon mein yeh bayaan na ho paye! 🎶
+        </p>
+      </div>
+    </section>
+
+    <section class="main-section reveal">
+      <h2 style="font-size: 2.5rem; color: #ff2c75; text-align: center; margin-bottom: 20px;">A Special Letter 💌</h2>
+      <div class="letter-paper">
+        <div class="letter-text">
+          <p><strong>Dear Chhoti Bacchi,</strong></p>
+          <p>Aaj Valentine's Day hai toh socha thoda romantic ho jaaun, par teri 'jhuthi taareef' kiye bina raha nahi jata. 😝</p>
+          <p style="margin-top: 15px;">Waise toh tera ghatiya figure (gym ka rasta main bata du kya? 😸) aur teri height (bilkul Gal Gadot... in dreams) hamesha mere jokes ka target rahenge. Aur haan, teri kanjusi? Uss par toh puri kitab likh sakta hu! 🤑</p>
+          <p style="margin-top: 15px;">But jokes apart... aaj sach bolna hai.</p>
+          <p style="margin-top: 15px;">Tu wahi ladki hai jo mere liye uss din police wale ke saamne haath jod kar khadi ho gayi thi. Jab bhi main musibat mein fasa (mostly meri galti se, like rash driving 😬), tune hamesha sambhala hai. Tu meri "Suresh Tikki" partner hai, aur woh pehli ladki hai jisne mujhe apne ghar bulaya.</p>
+          <p style="margin-top: 15px;">Mujhe yaad hai woh Roll No 5. aur aaj main dekhta hu ek focused, mature ladki ko jo apne career ke liye dedicated hai. Sach bataun? Jalan hoti hai kabhi kabhi, par garv (proud) usse zyada hota hai. 😌</p>
+          <p style="margin-top: 15px;">Maine ek baar kaha tha na — "Main tereko kabhi bhi apni GF bana sakta hu"? Toh aaj socha, kyu na iss baat ko sach kar du? 😉</p>
+          <p style="margin-top: 15px;">Humari birthday date same hai, toh kyu na humari life ki date bhi same ho jaye?</p>
+          
+          <p style="margin-top: 20px; font-weight: bold; color: #883e5d;">
+            "It's over and I'm dead for you" — mere liye yeh sab tabhi khatam hoga jab tu kisi aur ki permanent ho jayegi, ya main chala jaunga dur... ya is life se.
+          </p>
+
+          <p style="margin-top: 15px;">Tu chahe kitna bhi ignore kar le, kitna bhi gussa dikha le (jo tujhe aata nahi hai), par tu meri life ka sabse important part hai. So, here I am, asking my 'Chhoti Bacchi':</p>
+          
+          <p style="text-align: center; color: #ff2c75; font-weight: bold; font-size: 1.8rem; margin: 25px 0;">Will you be my Valentine? 🌹<br><span style="font-size: 1.3rem; color: #333;">(Sirf aaj ke liye nahi, hamesha ke liye)</span></p>
+          
+          <p style="text-align: right; margin-top: 20px;"><strong>Yours,<br>Panther 💕<br>(26 saal ka buddha)</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-quote reveal">
+      <p style="font-size: 1.8rem; margin-bottom: 15px; font-weight: bold;">
+        "Love is not only something you feel, it is something you do." ❤️
+      </p>
+      <p style="font-size: 1.4rem; opacity: 0.9;">
+        Made with ♡ for Naina | Feb 2026 | Love, Panther
+      </p>
+    </footer>
+
+  </div>
+
+  <script>
+    // --- SETTINGS ---
+    const partnerName = "Naina"; // This name is used inside the long message
+    const finalTextElement = document.getElementById("finalText");
+    
+    // Initial Text for the message
+    const initialMessage = 
+      `${partnerName}, tumhari hansi se mera har din shuru hota hai.<br>
+       Tum ho toh sab kuch hai.<br>
+       Aaj se har subah, har shaam — sirf tum se hi. ❤️`;
+       
+    // Set initial content
+    finalTextElement.innerHTML = initialMessage;
+
+    // --- BUTTONS ---
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const proposalMsg = document.getElementById("proposal-message");
+    const proposalContainer = document.getElementById("proposalContainer");
+    const loadingScreen = document.getElementById("loadingScreen");
+    const mainPage = document.getElementById("mainPage");
+
+    // No Button Move Logic
+    noBtn.addEventListener('mouseover', moveButton);
+    noBtn.addEventListener('click', moveButton);
+
+    function moveButton() {
+      const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - 20);
+      const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - 20);
+      noBtn.style.position = 'fixed';
+      noBtn.style.left = x + 'px';
+      noBtn.style.top = y + 'px';
+    }
+
+    // Yes Button Click Logic
+    yesBtn.addEventListener('click', () => {
+      // 1. Hide Buttons & Show Message
+      yesBtn.style.display = 'none';
+      noBtn.style.display = 'none';
+      proposalMsg.classList.add('visible');
+
+      // 2. TIMED MESSAGE CHANGE (After 7 seconds)
+      setTimeout(() => {
+        // Fade out slightly
+        finalTextElement.style.opacity = '0';
+        
+        // Change text after small delay for fade effect
+        setTimeout(() => {
+          finalTextElement.innerHTML = 
+            `Ruko... kahani abhi khatam nahi hui 😉<br>
+             Wait for the magic... Just a few more seconds ✨`;
+          finalTextElement.style.opacity = '1';
+        }, 500); // 0.5s fade transition
+        
+      }, 7000);
+
+      // 3. Wait 12 Seconds Total (7s for first + 5s for second message)
+      setTimeout(() => {
+        // Fade out the whole container
+        proposalContainer.style.opacity = '0';
+        proposalContainer.style.transition = 'opacity 1s';
+        
+        // 4. Show Loader after fade
+        setTimeout(() => {
+          proposalContainer.style.display = 'none';
+          loadingScreen.style.display = 'flex';
+          
+          // 5. Wait 3 Seconds for loading, then Show Main Page
+          setTimeout(() => {
+            loadingScreen.style.display = 'none';
+            mainPage.style.display = 'block';
+            window.scrollTo(0,0);
+            checkScroll(); 
+          }, 3000); 
+        }, 1000);
+      }, 12000); // Total wait before loading screen
+    });
+
+    // --- SCROLL ANIMATION ---
+    function checkScroll() {
+      const reveals = document.querySelectorAll('.reveal');
+      const triggerBottom = window.innerHeight * 0.85;
+
+      reveals.forEach(box => {
+        const boxTop = box.getBoundingClientRect().top;
+        if (boxTop < triggerBottom) {
+          box.classList.add('active');
+        }
+      });
+    }
+
+    window.addEventListener('scroll', checkScroll);
+
+    // --- HEARTS BACKGROUND ---
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.classList.add('heart');
+      heart.innerHTML = '❤';
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.fontSize = Math.random() * 20 + 10 + "px";
+      heart.style.animationDuration = Math.random() * 3 + 4 + "s";
+      document.getElementById('heartsBg').appendChild(heart);
+      setTimeout(() => heart.remove(), 7000);
+    }
+    setInterval(createHeart, 500);
+
+  </script>
+</body>
+</html>
